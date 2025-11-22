@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Flow</title>
+  <style>
+   body {
+  margin: 0;
+  padding: 0;
+  background: #f4f4f4;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  background: #fff;
+  width: 350px;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.method {
+  display: block;
+  margin: 10px 0;
+  padding: 12px;
+  background: #eee;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* CARD FORM */
+.card-form {
+  display: none;
+  margin-top: 15px;
+}
+
+.card-form input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #bbb;
+  font-size: 15px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.row input {
+  width: 30%;
+}
+
+/* BUTTON */
+button {
+  width: 100%;
+  padding: 12px;
+  font-size: 17px;
+  border: none;
+  margin-top: 10px;
+  border-radius: 8px;
+  background: #0a8f3c;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #067d33;
+}
+
+/* LOADER */
+.loader {
+  width: 55px;
+  height: 55px;
+  border: 6px solid #ccc;
+  border-top: 6px solid #0a8f3c;
+  border-radius: 50%;
+  margin: auto;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* SUCCESS ROTATION ANIMATION */
+.success-animation {
+  width: 120px;
+  height: 120px;
+  margin: auto;
+  position: relative;
+}
+
+.rotate-circle {
+  width: 120px;
+  height: 120px;
+  border: 6px solid #0a8f3c;
+  border-radius: 50%;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  animation: rotate 1.2s ease forwards;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.tick {
+  width: 30px;
+  height: 60px;
+  border-right: 6px solid #0a8f3c;
+  border-bottom: 6px solid #0a8f3c;
+  position: absolute;
+  top: 30px;
+  left: 44px;
+  transform: rotate(45deg) scale(0);
+  animation: tickPop 0.6s ease forwards 1s;
+}
+
+@keyframes tickPop {
+  to { transform: rotate(45deg) scale(1); }
+}
+
+  </style>
+</head>
+
+<body>
+
+
+  <div class="container">
+
+    <!-- PAYMENT METHOD SCREEN -->
+    <div id="payment-screen" class="screen active">
+        <h2>Select Payment Method</h2>
+  
+        <label class="method">
+          <input type="radio" name="pay" value="card">
+          💳 Credit / Debit Card
+        </label>
+  
+        <label class="method">
+          <input type="radio" name="pay" value="upi">
+          📱 UPI
+        </label>
+  
+        <label class="method">
+          <input type="radio" name="pay" value="cod">
+          🚚 Cash on Delivery
+        </label>
+  
+        <!-- CARD FORM -->
+        <div id="card-form" class="card-form">
+          <input type="text" id="card-number" placeholder="Card Number (16 digits)" maxlength="16">
+          <div class="row">
+            <input type="text" id="mm" placeholder="MM" maxlength="2">
+            <input type="text" id="yy" placeholder="YY" maxlength="2">
+            <input type="text" id="cvv" placeholder="CVV" maxlength="3">
+          </div>
+        </div>
+  
+        <button id="payBtn">Pay Now</button>
+    </div>
+  
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen" class="screen">
+      <div class="loader"></div>
+      <p>Processing Payment...</p>
+    </div>
+  
+    <!-- SUCCESS SCREEN -->
+    <div id="success-screen" class="screen">
+      <div class="success-animation">
+        <div class="rotate-circle"></div>
+        <div class="tick"></div>
+      </div>
+  
+      <h2>Payment Successful!</h2>
+  
+      <button id="nextBtn">Go to Next Page</button>
+    </div>
+  
+  </div>
+  
+  <script>
+    const payBtn = document.getElementById("payBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+const paymentScreen = document.getElementById("payment-screen");
+const loadingScreen = document.getElementById("loading-screen");
+const successScreen = document.getElementById("success-screen");
+
+const cardForm = document.getElementById("card-form");
+
+// Show / hide card fields
+document.querySelectorAll("input[name='pay']").forEach(input => {
+  input.addEventListener("change", () => {
+    cardForm.style.display = (input.value === "card") ? "block" : "none";
+  });
+});
+
+// Payment Button
+payBtn.addEventListener("click", () => {
+  const selected = document.querySelector("input[name='pay']:checked");
+
+  if (!selected) {
+    alert("Please select a payment method!");
+    return;
+  }
+
+  // Validate card fields if card is selected
+  if (selected.value === "card") {
+    const number = document.getElementById("card-number").value;
+    const mm = document.getElementById("mm").value;
+    const yy = document.getElementById("yy").value;
+    const cvv = document.getElementById("cvv").value;
+
+   
+  }
+
+  // Show Loading
+  paymentScreen.classList.remove("active");
+  loadingScreen.classList.add("active");
+
+  // After 2 sec show success
+  setTimeout(() => {
+    loadingScreen.classList.remove("active");
+    successScreen.classList.add("active");
+  }, 2000);
+});
+
+// Redirect to another page
+nextBtn.addEventListener("click", () => {
+  window.location.href = "index.html";
+});
+
+    </script>
+</body>
+
+</html>
